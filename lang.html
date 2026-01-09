@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Grade Up</title>
+
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    max-width: 600px;
+    margin: 5rem auto 3rem auto;
+    padding: 1rem;
+    background: #007ced;
+    color: #222;
+  }
+  header, footer {
+    background: black;
+    color: white;
+    position: fixed;
+    left: 0;
+    width: 100%;
+    padding: 10px;
+  }
+  header { top: 0; display:flex; align-items:center; gap:15px; }
+  footer { bottom: 0; text-align:center; font-size:14px; }
+
+  header img {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    border: 2px solid white;
+  }
+
+  h1, h2 { margin: 0.5rem 0; }
+  label { display:block; margin-top:1rem; }
+  input, select {
+    width:100%;
+    padding:0.5rem;
+    margin-top:0.3rem;
+  }
+  button {
+    margin-top:1rem;
+    padding:10px 20px;
+    border-radius:20px;
+    cursor:pointer;
+    background:#98ccfe;
+    border:2px solid #e5e5e5;
+  }
+  .hidden { display:none; }
+  .result { background:#e0ffe0; padding:1rem; margin-top:1rem; }
+  .previous-computations { background:#eef; padding:1rem; max-height:200px; overflow:auto; }
+</style>
+</head>
+
+<body>
+
+<header>
+  <img src="https://via.placeholder.com/45" alt="Logo">
+  <h1>Grade Up</h1>
+</header>
+
+<footer>© All Rights Reserved 2025</footer>
+
+<!-- LOGIN -->
+<div id="username-section">
+  <h2>Login</h2>
+  <label>Username</label>
+  <input type="text" id="username-input">
+  <label>Password</label>
+  <input type="password" id="password-input">
+  <button id="login-btn">Login</button>
+  <button id="register-btn">Register</button>
+</div>
+
+<!-- HOME -->
+<div id="home-section" class="hidden">
+  <h2>Home</h2>
+  <button id="select-subject-btn">Select Subject</button>
+  <button id="view-previous-btn">View Previous</button>
+  <button id="exit-btn">Save & Logout</button>
+</div>
+
+<!-- PREVIOUS -->
+<div id="previous-section" class="hidden">
+  <h2>Previous Computations</h2>
+  <div id="previous-list" class="previous-computations"></div>
+  <button id="back-home-btn">Back</button>
+</div>
+
+<!-- SUBJECT -->
+<div id="subject-section" class="hidden">
+  <h2>Select Subject</h2>
+  <select id="subject-select">
+    <option value="">Choose Subject</option>
+    <option value="Java">Java</option>
+    <option value="Philosophy">Philosophy</option>
+    <option value="UCSP">UCSP</option>
+  </select>
+  <button id="proceed-scores-btn">Proceed</button>
+  <button id="back-home-from-subject-btn">Back</button>
+</div>
+
+<!-- SCORES -->
+<div id="scores-section" class="hidden">
+  <h2>Enter Scores</h2>
+  <input type="number" id="ww-score" placeholder="Written Works (100)">
+  <input type="number" id="pt-score" placeholder="Performance Task (100)">
+  <input type="number" id="qe-score" placeholder="Quarterly Exam (60)">
+  <button id="compute-btn">Compute</button>
+</div>
+
+<!-- RESULT -->
+<div id="result-section" class="hidden">
+  <h2>Result</h2>
+  <div id="grade-result" class="result"></div>
+  <button id="compute-another-btn">Compute Again</button>
+</div>
+
+<script>
+/* ---------- ELEMENTS ---------- */
+const usernameSection = document.getElementById('username-section');
+const homeSection = document.getElementById('home-section');
+const previousSection = document.getElementById('previous-section');
+const subjectSection = document.getElementById('subject-section');
+const scoresSection = document.getElementById('scores-section');
+const resultSection = document.getElementById('result-section');
+
+const usernameInput = document.getElementById('username-input');
+const passwordInput = document.getElementById('password-input');
+const subjectSelect = document.getElementById('subject-select');
+
+const previousList = document.getElementById('previous-list');
+const gradeResult = document.getElementById('grade-result');
+
+/* ---------- DATA ---------- */
+let username = '';
+let previousComputations = [];
+
+/* ---------- LOGIN SYSTEM ---------- */
+function hash(p){ return btoa(p); }
+function users(){ return JSON.parse(localStorage.getItem('users')) || {}; }
+
+document.getElementById('register-btn').onclick = () => {
+  const u = usernameInput.value.trim();
+  const p = passwordInput.value.trim();
+  if(!u || !p) return alert('Fill all fields');
+  let us = users();
+  if(us[u]) return alert('User already exists');
+  us[u] = hash(p);
+  localStorage.setItem('users', JSON.stringify(us));
+  alert('Registered successfully!');
+};
+
+document.getElementById('login-btn').onclick = () => {
+  const u = usernameInput.value.trim();
+  const p = passwordInput.value.trim();
+  let us = users();
+  if(us[u] !== hash(p)) return alert('Invalid login');
+  username = u;
+  loadPrevious();
+  show(homeSection);
+};
+
+/* ---------- STORAGE ---------- */
+function loadPrevious(){
+  previousComputations = JSON.parse(localStorage.getItem('grades_'+username)) || [];
+}
+function savePrevious(){
+  localStorage.setItem('grades_'+username, JSON.stringify(previousComputations));
+}
+
+/* ---------- NAVIGATION ---------- */
